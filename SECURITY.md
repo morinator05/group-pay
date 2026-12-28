@@ -2,7 +2,7 @@
 
 ## Scope
 
-- GroupPay is for sharing, determining and coordinating who spent what in a group.
+- GroupPay is for sharing, determining and coordinating who spent how much in a group, and who owes how much to whom.
 
 ## Intended users
 
