@@ -56,13 +56,14 @@ The requirements are in [SECURITY.md](../SECURITY.md).
 
 | ID | Threat | Where | Response and reason | Requirement |
 |---|---|---|---|---|
-| T-01 | Someone who is not logged in adds a spending to a group. | TB1, `expenses.py` | **Mitigate:** require a login, because fake spendings change who owes what. | R-01, R-03 |
-| T-02 | A user settles in the name of someone else and changes their balance. | TB1, `settlements.py` | **Mitigate:** take the payer from the login, not from the request. | R-01 |
-| T-03 | A member of group 2 reads spendings, balances or receipts of group 1. | TB1, `expenses.py`, `settlements.py`, `reporting.py` | **Mitigate:** check the membership on every request, because group data is private. | R-07 |
-| T-04 | An attacker guesses passwords or finds out which accounts exist. | TB1, `auth.py` | **Mitigate:** limit failed logins and always give the same answer. | R-04, R-05 |
-| T-05 | SQL in the login fields logs an attacker in without a password. | TB2, `auth.py` | **Mitigate:** use parameterized queries, because one input could open every account. | R-09 |
-| T-06 | A file name with `../` writes a receipt outside the upload folder. | TB3, `expenses.py` | **Mitigate:** the server chooses the file name and only accepts images. | R-08 |
-| T-07 | An imported report runs code on the server (pickle). | TB1, `reporting.py` | **Eliminate:** stop using pickle and import JSON, because pickle can't be made safe. | R-09 |
-| T-08 | A webhook URL makes the API call internal addresses. | TB5, `settlements.py` | **Mitigate:** only allow public HTTPS addresses. | R-10 |
-| T-09 | The currency service sends a wrong exchange rate. | TB4, `expenses.py` | **Accept:** we can't check every rate, and members can see and correct a wrong amount. | None |
+| T-01 | Someone who is not logged in adds a spending to a group. | TB1 | **Mitigate:** require a login, because fake spendings change who owes what. | R-01, R-03 |
+| T-02 | A user settles in the name of someone else and changes their balance. | TB1 | **Mitigate:** take the payer from the login, not from the request. | R-01 |
+| T-03 | A member of group 2 reads spendings, balances or receipts of group 1. | TB1 | **Mitigate:** check the membership on every request, because group data is private. | R-07 |
+| T-04 | An attacker guesses passwords or finds out which accounts exist. | TB1 | **Mitigate:** limit failed logins and always give the same answer. | R-04, R-05 |
+| T-05 | SQL in the login fields logs an attacker in without a password. | TB2 | **Mitigate:** use parameterized queries, because one input could open every account. | R-09 |
+| T-06 | A file name with `../` writes a receipt outside the upload folder. | TB3 | **Mitigate:** the server chooses the file name and only accepts images. | R-08 |
+| T-07 | An imported report runs code on the server (pickle). | TB1 | **Eliminate:** stop using pickle and import JSON, because pickle can't be made safe. | R-09 |
+| T-08 | A webhook URL makes the API call internal addresses. | TB5 | **Mitigate:** only allow public HTTPS addresses. | R-10 |
+| T-09 | The currency service sends a wrong exchange rate. | TB4 | **Accept:** we can't check every rate, and members can see and correct a wrong amount. | None |
 | T-10 | With trust mode on, a member changes the spendings of others. | TB1 | **Accept:** the group chose this so that one device is enough. | R-02 |
+| T-11 | Anyone can read the passwords and keys in the public repository and, for example, create their own login tokens. | GitHub | **Mitigate:** move them to `.env`, which is not committed, and replace the old ones, because they stay visible in the Git history. | R-11 |

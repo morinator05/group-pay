@@ -11,10 +11,9 @@
 
 ## Assets
 
-- Accounts, passwords and login tokens
-- Spendings, balances and settlements
-- Group memberships and the trust mode setting
-- Receipt screenshots and profile pictures
+- **Files of the users:** receipt screenshots and profile pictures
+- **Data of the users:** accounts, passwords, spendings, balances, settlements and group memberships
+- **The API:** login tokens, the trust mode setting and the service itself
 
 ## Security requirements
 
@@ -28,3 +27,4 @@
 - **R-08 Uploads:** Only images up to 5 MB are accepted. Larger files get 413, other file types get 422. The server chooses the file name.
 - **R-09 Input:** User input is never run as SQL or code. SQL in the login fields gets 401.
 - **R-10 Outgoing calls:** Webhooks only go to public HTTPS addresses, and currencies only come from a fixed list. Anything else gets 422.
+- **R-11 Secrets:** Passwords and keys are never in the code, only in `.env`, which is not committed. A Gitleaks scan of the current code finds nothing.
