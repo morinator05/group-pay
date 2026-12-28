@@ -62,8 +62,6 @@ The requirements are in [SECURITY.md](../SECURITY.md).
 | T-04 | An attacker guesses passwords or finds out which accounts exist. | TB1 | **Mitigate:** limit failed logins and always give the same answer. | R-04, R-05 |
 | T-05 | SQL in the login fields logs an attacker in without a password. | TB2 | **Mitigate:** use parameterized queries, because one input could open every account. | R-09 |
 | T-06 | A file name with `../` writes a receipt outside the upload folder. | TB3 | **Mitigate:** the server chooses the file name and only accepts images. | R-08 |
-| T-07 | An imported report runs code on the server (pickle). | TB1 | **Eliminate:** stop using pickle and import JSON, because pickle can't be made safe. | R-09 |
-| T-08 | A webhook URL makes the API call internal addresses. | TB5 | **Mitigate:** only allow public HTTPS addresses. | R-10 |
-| T-09 | The currency service sends a wrong exchange rate. | TB4 | **Accept:** we can't check every rate, and members can see and correct a wrong amount. | None |
-| T-10 | With trust mode on, a member changes the spendings of others. | TB1 | **Accept:** the group chose this so that one device is enough. | R-02 |
-| T-11 | Anyone can read the passwords and keys in the public repository and, for example, create their own login tokens. | GitHub | **Mitigate:** move them to `.env`, which is not committed, and replace the old ones, because they stay visible in the Git history. | R-11 |
+| T-07 | A webhook URL makes the API call internal addresses. | TB5 | **Mitigate:** only allow public HTTPS addresses. | R-10 |
+| T-08 | With trust mode on, a member changes the spendings of others. | TB1 | **Accept:** the group chose this so that one device is enough. | R-02 |
+| T-09 | Anyone can read the passwords and keys in the public repository and, for example, create their own login tokens. | GitHub | **Mitigate:** move them to `.env`, which is not committed, and replace the old ones, because they stay visible in the Git history. | R-11 |
