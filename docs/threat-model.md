@@ -46,7 +46,7 @@ flowchart LR
 
 - **TB1 client ↔ API:** Everything a client sends is untrusted.
 - **TB2 API ↔ database:** User input must not become SQL.
-- **TB3 API ↔ files:** Uploaded files and their names are untrusted.
+- **TB3 API ↔ files:** Uploaded files are untrusted.
 - **TB4 API ↔ currency service:** The exchange rate comes from outside and changes amounts.
 - **TB5 API → webhook receiver:** The user chooses where the API sends data.
 
