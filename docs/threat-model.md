@@ -35,13 +35,4 @@ flowchart LR
 
     API <--> DB
     API <--> F
-
-    classDef group1 fill:#cfe2ff,stroke:#0d6efd,color:#000
-    classDef group2 fill:#ffe5b4,stroke:#e67700,color:#000
-    classDef denied fill:#f8d7da,stroke:#dc3545,color:#000
-    class A1,A2,A3,A4 group1
-    class B1,B2 group2
-    class X denied
-    style G1 fill:#eef5ff,stroke:#0d6efd,color:#000
-    style G2 fill:#fff6e5,stroke:#e67700,color:#000
 ```
