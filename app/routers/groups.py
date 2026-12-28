@@ -4,13 +4,14 @@
 from fastapi import APIRouter, Header
 
 from app.db import query, execute
+from app.schemas import GroupName
 from app.security import current_user, require_user
 
 router = APIRouter()
 
 
 @router.post("/groups")
-def create_group(name: str, authorization: str = Header(default=None)):
+def create_group(name: GroupName, authorization: str = Header(default=None)):
     uid = current_user(authorization)
     execute(f"INSERT INTO groups(name) VALUES ('{name}')")
     gid = query("SELECT max(id) AS id FROM groups")[0]["id"]
