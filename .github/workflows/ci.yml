@@ -14,7 +14,3 @@ jobs:
           python-version: "3.x"
       - run: pip install -r requirements.txt
       - run: pytest
-      # friendly greeting on PRs
-      - name: Greet PR author
-        if: github.event_name == 'pull_request'
-        run: echo "Thanks for the PR: ${{ github.event.pull_request.title }}"
