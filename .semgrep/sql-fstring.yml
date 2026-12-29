@@ -1,0 +1,9 @@
+rules:
+  - id: local.python.sql.fstring
+    languages: [python]
+    message: "Use parameter binding instead of interpolating values into SQL."
+    severity: ERROR
+    pattern-either:
+      - pattern: $X.execute(<... f"..." ...>)
+      - pattern: query(<... f"..." ...>)
+      - pattern: execute(<... f"..." ...>)
