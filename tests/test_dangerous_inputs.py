@@ -11,6 +11,7 @@ from app.main import app
 client = TestClient(app, raise_server_exceptions=False)
 
 MAX_REPORT = 1024 * 1024  # 1 MB
+PNG_SIGNATURE = b"\x89PNG\r\n\x1a\n"
 
 
 class RCE:
@@ -82,3 +83,26 @@ def test_tar_rejected(tmp_path):
 
     # nothing outside the upload folder
     assert not outside_file.exists()
+
+
+# --- Receipt upload: server chooses the name ---
+
+
+# lab7.md, Attack 3
+def test_filename_traversal_ignored(tmp_path):
+    # up to /, then down to the target
+    outside_file = tmp_path.parent / "traversal-proof.png"
+    evil_name = "../../../../../../../.." + str(outside_file)
+
+    # upload
+    files = {"file": (evil_name, PNG_SIGNATURE + b"HACKED")}
+    response = client.post("/api/groups/1/receipt", files=files)
+    assert response.status_code == 200
+
+    # nothing outside the upload folder
+    assert not outside_file.exists()
+
+    # stored inside the upload folder
+    stored = response.json()["stored"]
+    assert os.path.dirname(stored) == str(tmp_path)
+    assert os.path.exists(stored)
