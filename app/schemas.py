@@ -5,7 +5,7 @@
 from decimal import Decimal
 from typing import Annotated, Literal
 
-from pydantic import BaseModel, Field
+from pydantic import AfterValidator, BaseModel, ConfigDict, Field, RootModel
 
 # Domain name, no IPs or localhost
 DOMAIN = r"([A-Za-z0-9-]+\.)+[A-Za-z]{2,}"
@@ -31,9 +31,38 @@ HttpsUrl = Annotated[
 ]
 
 
+class Money(BaseModel):
+    model_config = ConfigDict(frozen=True)
+
+    # strict: no floats
+    amount: Annotated[Amount, Field(strict=True)]
+    currency: Currency
+
+    @property
+    def cents(self) -> int:
+        return int(self.amount * 100)
+
+
+class MemberName(RootModel):
+    model_config = ConfigDict(frozen=True)
+
+    root: Payer
+
+
+class GroupID(RootModel):
+    model_config = ConfigDict(frozen=True)
+
+    # SQLite integer range
+    root: Annotated[int, Field(gt=0, le=2**63 - 1)]
+
+
+# URL number to GroupID
+GroupIDParam = Annotated[int, AfterValidator(GroupID)]
+
+
 class ExpenseIn(BaseModel):
     amount: Amount
-    payer: Payer
+    payer: MemberName
     payer_email: Email
     description: str = ""
     currency: Currency = "EUR"
