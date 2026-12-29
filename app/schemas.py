@@ -44,3 +44,7 @@ class SettlementIn(BaseModel):
     to_user: Email
     amount: Amount
     webhook_url: Literal[""] | HttpsUrl = ""  # optional
+
+
+class ReportIn(BaseModel):
+    expenses: list[ExpenseIn]

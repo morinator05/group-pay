@@ -2,7 +2,7 @@
 #
 
 import os
-import tarfile
+import secrets
 from typing import Annotated
 
 import requests
@@ -79,12 +79,11 @@ def list_expenses(group_id: int, authorization: str = Header(default=None)):
 def upload_receipt(group_id: int, file: UploadFile = File(...)):
     content = read_image(file)
 
-    # receipts stored under whatever name the client provides
-    path = os.path.join(UPLOAD_DIR, file.filename)
+    # server-generated name
+    extension = ".jpg"
+    if content.startswith(PNG_SIGNATURE):
+        extension = ".png"
+    path = os.path.join(UPLOAD_DIR, secrets.token_hex(16) + extension)
     with open(path, "wb") as f:
         f.write(content)
-    if file.filename.endswith(".tar"):
-        # accept an archive of receipts and unpack them
-        with tarfile.open(path) as tar:
-            tar.extractall(UPLOAD_DIR)
     return {"stored": path}
