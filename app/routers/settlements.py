@@ -1,10 +1,13 @@
 # app/routers/settlements.py
 #
 
+from typing import Annotated
+
 import requests
-from fastapi import APIRouter, Header
+from fastapi import APIRouter, Header, Query
 
 from app.db import query, execute
+from app.schemas import SettlementIn
 from app.security import current_user
 
 router = APIRouter()
@@ -12,29 +15,33 @@ router = APIRouter()
 @router.post("/groups/{group_id}/settle")
 def settle(
     group_id: int,
-    from_user: str,
-    to_user: str,
-    amount: float,
-    webhook_url: str = "",
+    # validated URL parameters
+    settlement: Annotated[SettlementIn, Query()],
     authorization: str = Header(default=None),
 ):
     current_user(authorization)
+    amount_cents = int(settlement.amount * 100)
 
     execute(
         "UPDATE users SET balance_cents = balance_cents - ? "
         "WHERE email = ?",
-        (int(amount * 100), from_user),
+        (amount_cents, settlement.from_user),
     )
     execute(
         "UPDATE users SET balance_cents = balance_cents + ? WHERE email = ?",
-        (int(amount * 100), to_user),
+        (amount_cents, settlement.to_user),
     )
 
-    if webhook_url:
+    if settlement.webhook_url:
         # notify the preferred service
         requests.post(
-            webhook_url,
-            json={"group": group_id, "from": from_user, "to": to_user, "amount": amount},
+            settlement.webhook_url,
+            json={
+                "group": group_id,
+                "from": settlement.from_user,
+                "to": settlement.to_user,
+                "amount": float(settlement.amount),
+            },
             timeout=5,
         )
     return {"settled": True}

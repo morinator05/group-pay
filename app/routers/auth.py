@@ -5,6 +5,7 @@ import logging
 from fastapi import APIRouter, HTTPException
 
 from app.db import query, execute
+from app.schemas import Email
 from app.security import hash_password, create_token
 
 router = APIRouter()
@@ -13,7 +14,7 @@ logging.basicConfig(level=logging.INFO)
 
 
 @router.post("/register")
-def register(email: str, password: str):
+def register(email: Email, password: str):
     logger.info("attempt to register %s password %s", email, password)
     existing = query(f"SELECT id FROM users WHERE email = '{email}'")  
     if existing:
