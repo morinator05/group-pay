@@ -23,3 +23,27 @@ HACKED
 **Fix:** the import only accepts JSON up to 1 MB and checks it against `ReportIn`. The same request now gets 422 and writes no file.
 
 **Test:** `test_pickle_rejected` in [test_dangerous_inputs.py](../tests/test_dangerous_inputs.py)
+
+## Attack 2 - Tar writes outside `uploads/`
+
+Run on the starter code (commit `7289221`) with Python 3.9.6, FastAPI 0.128.8 and uvicorn 0.39.0. Task 5 already blocks `.tar` files on newer code.
+
+```bash
+tar -tPf evil.tar
+innocent.txt
+../../../../../../../../tmp/grouppay-tar-proof
+
+curl -X POST "$BASE/groups/1/receipt" -F "file=@evil.tar;filename=receipt.tar"
+{"stored":"uploads/receipt.tar"}
+
+cat /tmp/grouppay-tar-proof
+HACKED
+```
+
+**Result:** 200, and `extractall` followed the `../` in the member name.
+
+**Policy:** archives are rejected.
+
+**Fix:** only PNG and JPEG files are accepted (due to Task 5), and the unpacking code is removed.
+
+**Test:** `test_tar_rejected` in [test_dangerous_inputs.py](../tests/test_dangerous_inputs.py)

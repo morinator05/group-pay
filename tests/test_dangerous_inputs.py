@@ -2,6 +2,7 @@
 # Evidence: docs/lab7.md
 import os
 import pickle
+import tarfile
 
 from fastapi.testclient import TestClient
 
@@ -54,3 +55,30 @@ def test_report_with_bad_expense_rejected():
 
 def test_report_too_large():
     assert import_report(b" " * (MAX_REPORT + 1)).status_code == 413
+
+
+# --- Receipt upload: no archives ---
+
+
+# lab7.md, Attack 2
+def test_tar_rejected(tmp_path):
+    # file to pack
+    source = tmp_path / "source.txt"
+    source.write_text("HACKED")
+
+    # up to /, then down to the target
+    outside_file = tmp_path.parent / "tar-proof"
+    evil_name = "../../../../../../../.." + str(outside_file)
+
+    # tar with an evil file name inside
+    evil_tar = tmp_path / "evil.tar"
+    with tarfile.open(evil_tar, "w") as tar:
+        tar.add(source, arcname=evil_name)
+
+    # upload
+    files = {"file": ("receipt.tar", evil_tar.read_bytes())}
+    response = client.post("/api/groups/1/receipt", files=files)
+    assert response.status_code == 422
+
+    # nothing outside the upload folder
+    assert not outside_file.exists()

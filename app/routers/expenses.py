@@ -2,7 +2,6 @@
 #
 
 import os
-import tarfile
 from typing import Annotated
 
 import requests
@@ -83,8 +82,4 @@ def upload_receipt(group_id: int, file: UploadFile = File(...)):
     path = os.path.join(UPLOAD_DIR, file.filename)
     with open(path, "wb") as f:
         f.write(content)
-    if file.filename.endswith(".tar"):
-        # accept an archive of receipts and unpack them
-        with tarfile.open(path) as tar:
-            tar.extractall(UPLOAD_DIR)
     return {"stored": path}
