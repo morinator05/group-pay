@@ -32,7 +32,7 @@ def init_db():
     )
     cur.execute(
         """CREATE TABLE IF NOT EXISTS expenses(
-             id INTEGER PRIMARY KEY, group_id INTEGER, amount REAL,
+             id INTEGER PRIMARY KEY, group_id INTEGER, amount_cents INTEGER,
              payer TEXT, payer_email TEXT, description TEXT)"""
     )
     conn.commit()

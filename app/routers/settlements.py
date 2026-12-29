@@ -7,29 +7,29 @@ import requests
 from fastapi import APIRouter, Header, Query
 
 from app.db import query, execute
-from app.schemas import SettlementIn
+from app.schemas import GroupIDParam, Money, SettlementIn
 from app.security import current_user
 
 router = APIRouter()
 
 @router.post("/groups/{group_id}/settle")
 def settle(
-    group_id: int,
+    group_id: GroupIDParam,
     # validated URL parameters
     settlement: Annotated[SettlementIn, Query()],
     authorization: str = Header(default=None),
 ):
     current_user(authorization)
-    amount_cents = int(settlement.amount * 100)
+    money = Money(amount=settlement.amount, currency="EUR")
 
     execute(
         "UPDATE users SET balance_cents = balance_cents - ? "
         "WHERE email = ?",
-        (amount_cents, settlement.from_user),
+        (money.cents, settlement.from_user),
     )
     execute(
         "UPDATE users SET balance_cents = balance_cents + ? WHERE email = ?",
-        (amount_cents, settlement.to_user),
+        (money.cents, settlement.to_user),
     )
 
     if settlement.webhook_url:
@@ -37,7 +37,7 @@ def settle(
         requests.post(
             settlement.webhook_url,
             json={
-                "group": group_id,
+                "group": group_id.root,
                 "from": settlement.from_user,
                 "to": settlement.to_user,
                 "amount": float(settlement.amount),

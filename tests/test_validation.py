@@ -3,6 +3,7 @@
 import pytest
 from fastapi.testclient import TestClient
 
+from app.db import execute
 from app.main import app
 
 # a crash in the app counts as a 500 response
@@ -16,6 +17,11 @@ PNG = PNG_SIGNATURE + b"image data"
 
 GOOD_AMOUNTS = ["0.01", "10.99", "25.50", "10000"]
 BAD_AMOUNTS = ["-500", "0", "10000.01", "10.999", "nan", "inf", "-inf"]
+
+
+@pytest.fixture(autouse=True)
+def group_member(clean_db):
+    execute("INSERT INTO memberships(group_id, user_id, role) VALUES (1, 1, 'owner')")
 
 
 def add_expense(**changes):
