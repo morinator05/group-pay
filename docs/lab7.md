@@ -94,3 +94,15 @@ HACKED
 **Fix:** the server creates a random name and picks `.png` or `.jpg` from the file signature. The same request still gets 200, but the file stays in `uploads/`.
 
 **Test:** `test_filename_traversal_ignored` in [test_dangerous_inputs.py](../tests/test_dangerous_inputs.py)
+
+## Bandit report
+
+`bandit -r app/`
+
+| Finding | Severity | Triage |
+|---|---|---|
+| MD5 for passwords | High | Real, open |
+| Request without timeout | Medium | Real, open |
+| `DB_PASSWORD` in code | Low | Real, open |
+| `JWT_SECRET` in code | Low | Real, open |
+| `AWS_SECRET_ACCESS_KEY` in code | Low | Example value, open |
